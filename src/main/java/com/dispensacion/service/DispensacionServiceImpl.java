@@ -4,6 +4,8 @@ import com.dispensacion.entity.DetalleDispensacionEntity;
 import com.dispensacion.entity.DispensacionEntity;
 import com.dispensacion.repository.DispensacionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +60,7 @@ public class DispensacionServiceImpl implements DispensacionService {
 
         return dispensacionRepository.findById(id)
                 .map(dispensacionExistente -> {
+                    validarEdicionLegacy(dispensacionExistente);
 
                     dispensacionExistente.setIdReceta(
                             nuevosDatos.getIdReceta()
@@ -98,13 +101,22 @@ public class DispensacionServiceImpl implements DispensacionService {
     @Override
     public boolean eliminar(Long id) {
 
-        if (!dispensacionRepository.existsById(id)) {
+        var existente = dispensacionRepository.findById(id);
+        if (existente.isEmpty()) {
             return false;
         }
 
+        validarEdicionLegacy(existente.orElseThrow());
         dispensacionRepository.deleteById(id);
 
         return true;
+    }
+
+    private static void validarEdicionLegacy(DispensacionEntity dispensacion) {
+        if (dispensacion.getIdReserva() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La dispensación coordinada no admite edición ni borrado directo");
+        }
     }
 
     private void asociarDetalles(

@@ -12,7 +12,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 @Entity
-@Table(name = "dispensaciones")
+@Table(name = "dispensaciones", uniqueConstraints = @UniqueConstraint(name = "uk_dispensacion_receta", columnNames = "id_receta"))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,6 +25,9 @@ public class DispensacionEntity {
 
     @Column(name = "id_receta", nullable = false)
     private Long idReceta;
+
+    @Column(name = "id_reserva")
+    private Long idReserva;
 
     @Column(name = "id_farmaceutico", nullable = false)
     private Long idFarmaceutico;

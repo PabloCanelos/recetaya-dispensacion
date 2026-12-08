@@ -2,6 +2,8 @@ package com.dispensacion.controller;
 
 import com.dispensacion.dto.DetalleDispensacionRequestDTO;
 import com.dispensacion.dto.DispensacionRequestDTO;
+import com.dispensacion.dto.ConfirmarDispensacionDTO;
+import com.dispensacion.service.ConfirmarDispensacionService;
 import com.dispensacion.entity.DetalleDispensacionEntity;
 import com.dispensacion.entity.DispensacionEntity;
 import com.dispensacion.service.DispensacionService;
@@ -17,10 +19,12 @@ import java.util.List;
 public class DispensacionController {
 
     private final DispensacionService dispensacionService;
+    private final ConfirmarDispensacionService confirmarDispensacion;
 
     // Inyección del servicio
-    public DispensacionController(DispensacionService dispensacionService) {
+    public DispensacionController(DispensacionService dispensacionService, ConfirmarDispensacionService confirmarDispensacion) {
         this.dispensacionService = dispensacionService;
+        this.confirmarDispensacion = confirmarDispensacion;
     }
 
     // GET: lista todas las dispensaciones
@@ -56,22 +60,12 @@ public class DispensacionController {
         );
     }
 
-    // POST: registra una nueva dispensación
     @PostMapping
-    public ResponseEntity<DispensacionEntity> crear(
-            @RequestBody DispensacionRequestDTO dto
-    ) {
-
-        // Convierte los datos recibidos a Entity
-        DispensacionEntity dispensacion = convertirDTO(dto);
-
-        // Guarda la dispensación
-        DispensacionEntity creada =
-                dispensacionService.crear(dispensacion);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(creada);
+    public ResponseEntity<ConfirmarDispensacionService.Comprobante> crear(
+            @RequestBody ConfirmarDispensacionDTO dto,
+            @RequestHeader(value = "X-RecetaYa-Pharmacist-Id", required = false) Long actor) {
+        var resultado = confirmarDispensacion.confirmar(dto.idReceta(), actor);
+        return ResponseEntity.status(resultado.status()).body(resultado.comprobante());
     }
 
     // PUT: reemplaza los datos de una dispensación

@@ -64,7 +64,7 @@ jobs:
   publish:
     name: Publicar imagen en GHCR
     needs: verify
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/ci')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/ci' || github.ref == 'refs/heads/feature/eft-dispensacion')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
